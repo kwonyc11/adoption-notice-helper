@@ -1,12 +1,11 @@
-// 사진 다듬기: 배경을 지우고(브라우저 안에서) 깔끔한 실내 배경 위에 밝게 다시 놓는다. 개의 모습은 바꾸지 않는다.
-const LIB = "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
+// 사진 다듬기: 팀이 쓴 YOLO11-seg로 개 영역만 따서(브라우저 안에서) 깔끔한 실내 배경 위에 밝게 다시 놓는다. 개의 모습은 바꾸지 않는다.
 const $ = id => document.getElementById(id);
 const BGS = [
   { k: "cream", n: "크림 벽", wall: ["#fbf6f0", "#efe5da"], floor: ["#e6d6c5", "#d2bca6"] },
   { k: "wood", n: "나무 바닥", wall: ["#f7f1ea", "#ece1d4"], floor: ["#c99d74", "#a87b55"] },
   { k: "taupe", n: "연한 갈색", wall: ["#e9ded5", "#d9c9bc"], floor: ["#cbb6a6", "#b49d8b"] },
 ];
-let bg = BGS[0], lib = null, cut = null, busy = false;
+let bg = BGS[0], cut = null, busy = false;
 const st = t => { $("mkst").textContent = t; };
 
 $("bgpick").insertAdjacentHTML("beforeend", BGS.map((b, i) => `<button type="button" class="chip${i ? "" : " on"}" data-b="${i}">${b.n}</button>`).join(""));
@@ -25,12 +24,9 @@ pv.addEventListener("load", () => { if ($("orig").src !== pv.src) syncOrig(); })
 $("mk").addEventListener("click", async () => {
   if (busy) return; busy = true; $("mk").disabled = true;
   try {
-    if (!lib) { st("준비하는 중이에요…"); lib = await import(LIB); }
     st("배경을 지우는 중이에요…");
-    const blob = await lib.removeBackground(pv.src, {
-      progress: (key, cur, total) => { if (total) st(`처음 한 번 준비하는 중 ${Math.round(cur / total * 100)}%`); },
-    });
-    cut = await createImageBitmap(blob);
+    cut = await window.Vision.dogMask(pv, f => st(`처음 한 번 준비하는 중 ${Math.round(f * 100)}%`));
+    if (!cut) { st("사진에서 아이를 찾지 못했어요. 아이가 크게 나온 사진으로 다시 해 주세요."); return; }
     compose();
     st("다 됐어요. 배경을 바꿔 보거나 저장해 주세요.");
   } catch (e) {
@@ -78,7 +74,6 @@ function compose() {
 $("recheck").addEventListener("click", () => {
   const url = $("out").toDataURL("image/png");
   pv.src = url; $("orig").src = url; $("pvnote").textContent = "다듬은 사진이에요.";
-  $("bg2").checked = true; $("bg2").dispatchEvent(new Event("change", { bubbles: true }));
   cut = null; $("afters").hidden = true; $("ph").hidden = false;
   document.getElementById("photo").scrollIntoView({ behavior: "smooth" });
 });

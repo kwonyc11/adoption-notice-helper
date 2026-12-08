@@ -137,7 +137,7 @@ footer .logo svg{fill:var(--bg)}
 <div class="wrap">
 <p class="label">사진 분석</p>
 <h2>올리기 전에 한 번 봐 드릴게요</h2>
-<p class="lead">사진을 올리고 배경과 자세만 골라 주세요. 사진은 어디에도 저장되지 않아요.</p>
+<p class="lead">사진을 올리면 배경, 자세, 사람이 함께 찍혔는지 알아서 봐 드려요. 사진은 어디에도 저장되지 않아요.</p>
 <div class="tool">
 <div>
 <label class="drop" for="file"><input type="file" id="file" accept="image/*"><span><b>사진 고르기</b><br><span class="small">누르거나 여기로 끌어다 놓으세요</span></span></label>
@@ -149,9 +149,10 @@ footer .logo svg{fill:var(--bg)}
 <div class="gauge"><i id="gi" style="left:50%"></i></div>
 <div class="small" style="display:flex;justify-content:space-between"><span>어두움</span><span>밝음</span></div>
 <p id="btxt" style="margin-top:8px"></p>
-<div class="q"><div class="t">배경에 철창이 보이나요?</div><div class="seg" data-q="bg"><input type="radio" name="bg" id="bg1" value="cage" checked><label for="bg1">철창 보임</label><input type="radio" name="bg" id="bg2" value="in"><label for="bg2">실내 바닥·벽</label><input type="radio" name="bg" id="bg3" value="out"><label for="bg3">야외</label></div></div>
-<div class="q"><div class="t">개의 자세는요?</div><div class="seg" data-q="pose"><input type="radio" name="pose" id="p1" value="sit"><label for="p1">앉음·섬</label><input type="radio" name="pose" id="p2" value="lie" checked><label for="p2">누움·엎드림</label></div></div>
-<div class="q"><div class="t">사람과 함께 찍혔나요?</div><div class="seg" data-q="hum"><input type="radio" name="hum" id="h1" value="y"><label for="h1">함께</label><input type="radio" name="hum" id="h2" value="n" checked><label for="h2">혼자</label></div></div>
+<p class="small" id="vst" aria-live="polite" style="margin-top:14px"></p>
+<div class="q"><div class="t">배경</div><div class="seg" data-q="bg"><input type="radio" name="bg" id="bg1" value="cage" checked><label for="bg1">철창</label><input type="radio" name="bg" id="bg2" value="in"><label for="bg2">실내</label><input type="radio" name="bg" id="bg3" value="out"><label for="bg3">야외</label></div></div>
+<div class="q"><div class="t">자세</div><div class="seg" data-q="pose"><input type="radio" name="pose" id="p1" value="sit"><label for="p1">앉음·섬</label><input type="radio" name="pose" id="p2" value="lie" checked><label for="p2">누움·엎드림</label></div></div>
+<div class="q"><div class="t">사람</div><div class="seg" data-q="hum"><input type="radio" name="hum" id="h1" value="y"><label for="h1">함께</label><input type="radio" name="hum" id="h2" value="n" checked><label for="h2">혼자</label></div></div>
 <ul class="tips" id="ptips"></ul>
 </div>
 </div>
@@ -222,6 +223,7 @@ footer .logo svg{fill:var(--bg)}
 <script src="model.js"></script>
 <script src="nlp.js"></script>
 <script src="bright.js"></script>
+<script src="vision.js"></script>
 <script type="module" src="studio.js"></script>
 <script>
 {
@@ -307,9 +309,17 @@ if(!t.some(x=>x[0]==="need"))t.push(["ok","좋은 사진이에요","철창 없�
 $("ptips").innerHTML=t.map(([c,b,p])=>`<li class="${c}"><b>${b}</b>${p}</li>`).join("");
 };
 const pv=$("pv");
-const onImg=()=>{pr=measure(pv);prun()};
+const pick=id=>{$(id).checked=true};
+let vtok=0;
+const auto=async()=>{const t=++vtok;$("vst").textContent="사진을 살펴보는 중이에요…";
+try{const r=await Vision.classify(pv,f=>{if(t===vtok)$("vst").textContent=`처음 한 번 준비하는 중 ${Math.round(f*100)}%`});if(t!==vtok)return;
+const b=r.background.label,h=r.human.label,po=r.posture.label;
+pick(b==="cage"?"bg1":b==="outdoor"?"bg3":"bg2");pick(h==="none"?"h2":"h1");pick(h!=="held"&&po==="lying"?"p2":"p1");
+$("vst").textContent="사진을 보고 골라 뒀어요. 틀렸으면 눌러서 바꿔 주세요.";prun()}
+catch(e){console.error(e);if(t===vtok)$("vst").textContent="사진을 자동으로 보지 못했어요. 아래에서 직접 골라 주세요."}};
+const onImg=()=>{pr=measure(pv);prun();auto()};
 pv.addEventListener("load",onImg);if(pv.complete&&pv.naturalWidth)onImg();
-const setFile=f=>{if(!f||!f.type.startsWith("image/"))return;const r=new FileReader();r.onload=()=>{pv.src=r.result;$("pvnote").textContent="올린 사진: "+f.name;for(const id of["bg2","p1"])$(id).checked=true;};r.readAsDataURL(f)};
+const setFile=f=>{if(!f||!f.type.startsWith("image/"))return;const r=new FileReader();r.onload=()=>{pv.src=r.result;$("pvnote").textContent="올린 사진: "+f.name;};r.readAsDataURL(f)};
 $("file").addEventListener("change",e=>setFile(e.target.files[0]));
 const drop=document.querySelector(".drop");
 drop.addEventListener("dragover",e=>{e.preventDefault()});
