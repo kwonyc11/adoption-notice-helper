@@ -40,15 +40,16 @@ nav a:hover{color:var(--ink);border-color:var(--taupe)}
 .intro .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
 .intro .lead{color:inherit;opacity:.92;margin:0}
 .doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.door{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:calc(100svh - 64px);padding:clamp(28px,4vw,60px) max(5vw,16px);color:#fff;text-decoration:none;background:#16110e}
-.door::before{content:"";position:absolute;inset:-8px;z-index:-2;background:var(--img) center/cover;filter:grayscale(1) blur(1.5px);transition:transform .6s}
-.door::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,10,8,.38),rgba(14,10,8,.86))}
+.door{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:calc(100svh - 64px);padding:clamp(28px,4vw,60px) max(5vw,16px);color:#fff;text-decoration:none;background:#b39f93}
+.door::before{content:"";position:absolute;inset:-8px;z-index:-2;background:var(--img) center/cover;filter:blur(1px) saturate(1.05);transition:transform .6s}
+.door::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(179,159,147,.05) 25%,rgba(122,92,74,.55) 55%,rgba(74,54,43,.92))}
+.door+.door::after{background:linear-gradient(180deg,rgba(179,159,147,.05) 25%,rgba(150,112,84,.55) 55%,rgba(98,70,52,.92))}
 .door:hover::before{transform:scale(1.04)}
-.door+.door{border-left:1px solid rgba(255,255,255,.16)}
+.door+.door{border-left:1px solid rgba(255,255,255,.35)}
 .door h1{color:#fff;font-size:clamp(32px,3.6vw,52px);font-weight:600;letter-spacing:-.05em;margin-bottom:12px}
 .door p{max-width:34em;font-size:17px;line-height:1.65;opacity:.92;text-shadow:0 1px 4px rgba(0,0,0,.4)}
 .door ul{list-style:none;padding:0;margin:4px 0 22px;display:grid;gap:2px;font-size:14px;opacity:.85}
-.door-btn{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:3px;background:#fff;color:#2e231d;font-weight:600;font-size:15px}
+.door-btn{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:6px;background:#fff;color:#4a362b;font-weight:600;font-size:15px}
 .door:focus-visible{outline:3px solid #fff;outline-offset:-6px}
 .tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:26px;align-items:start}
 .panel{background:var(--beige);border-radius:8px;padding:clamp(16px,2.4vw,26px)}
@@ -130,7 +131,7 @@ footer .logo svg{fill:var(--bg)}
 <nav><div class="wrap"><a class="logo" href="#top"><svg><use href="#paw"/></svg>입양 공고 도우미</a><a href="#photo">사진 분석</a><a href="#text">설명문 고치기</a><a href="#check">올리기 전 확인</a><a href="#examples">사진 예시</a></div></nav>
 
 <div class="doors" id="top">
-<a class="door" href="#photo" style="--img:url(img/bad_1.jpg)"><div>
+<a class="door" href="#photo" style="--img:url(img/good_3.jpg)"><div>
 <h1>사진 분석하기</h1>
 <p>사진을 올리면 밝기를 재고, 배경과 자세를 함께 보며 다시 찍을 점을 알려 드려요.</p>
 <ul><li>밝기 비교</li><li>철창 배경, 누운 자세 점검</li><li>단점 있는 아이는 사람과 함께</li></ul>
