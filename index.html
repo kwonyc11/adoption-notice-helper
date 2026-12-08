@@ -103,6 +103,8 @@ textarea{width:100%;min-height:150px;resize:vertical;font-family:inherit;font-si
 .seg label{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
 .seg input:checked+label{background:var(--deep);border-color:var(--deep);color:var(--bg)}
 .seg input:focus-visible+label{outline:3px solid var(--blue);outline-offset:2px}
+.auto .seg input:not(:checked)+label{display:none}
+.auto .seg label{pointer-events:none;cursor:default}
 .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin-top:22px}
 .item{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;padding:14px 4px;border-top:1px solid var(--line);cursor:pointer;align-items:start}
 .item input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--deep)}
@@ -150,10 +152,12 @@ footer .logo svg{fill:var(--bg)}
 <div class="small" style="display:flex;justify-content:space-between"><span>어두움</span><span>밝음</span></div>
 <p id="btxt" style="margin-top:8px"></p>
 <p class="small" id="vst" aria-live="polite" style="margin-top:14px"></p>
+<div class="auto" id="auto" hidden>
 <div class="q"><div class="t">배경</div><div class="seg" data-q="bg"><input type="radio" name="bg" id="bg1" value="cage" checked><label for="bg1">철창</label><input type="radio" name="bg" id="bg2" value="in"><label for="bg2">실내</label><input type="radio" name="bg" id="bg3" value="out"><label for="bg3">야외</label></div></div>
 <div class="q"><div class="t">자세</div><div class="seg" data-q="pose"><input type="radio" name="pose" id="p1" value="sit"><label for="p1">앉음·섬</label><input type="radio" name="pose" id="p2" value="lie" checked><label for="p2">누움·엎드림</label></div></div>
 <div class="q"><div class="t">사람</div><div class="seg" data-q="hum"><input type="radio" name="hum" id="h1" value="y"><label for="h1">함께</label><input type="radio" name="hum" id="h2" value="n" checked><label for="h2">혼자</label></div></div>
-<ul class="tips" id="ptips"></ul>
+</div>
+<ul class="tips" id="ptips" hidden></ul>
 </div>
 </div>
 <div class="studio" id="studio">
@@ -311,12 +315,12 @@ $("ptips").innerHTML=t.map(([c,b,p])=>`<li class="${c}"><b>${b}</b>${p}</li>`).j
 const pv=$("pv");
 const pick=id=>{$(id).checked=true};
 let vtok=0;
-const auto=async()=>{const t=++vtok;$("vst").textContent="사진을 살펴보는 중이에요…";
+const auto=async()=>{const t=++vtok;$("vst").textContent="사진을 살펴보는 중이에요…";$("auto").hidden=true;$("ptips").hidden=true;
 try{const r=await Vision.classify(pv,f=>{if(t===vtok)$("vst").textContent=`처음 한 번 준비하는 중 ${Math.round(f*100)}%`});if(t!==vtok)return;
 const b=r.background.label,h=r.human.label,po=r.posture.label;
 pick(b==="cage"?"bg1":b==="outdoor"?"bg3":"bg2");pick(h==="none"?"h2":"h1");pick(h!=="held"&&po==="lying"?"p2":"p1");
-$("vst").textContent="사진을 보고 골라 뒀어요. 틀렸으면 눌러서 바꿔 주세요.";prun()}
-catch(e){console.error(e);if(t===vtok)$("vst").textContent="사진을 자동으로 보지 못했어요. 아래에서 직접 골라 주세요."}};
+$("vst").textContent="";$("auto").classList.add("auto");$("auto").hidden=false;$("ptips").hidden=false;prun()}
+catch(e){console.error(e);if(t===vtok){$("vst").textContent="사진을 자동으로 보지 못했어요. 아래에서 직접 골라 주세요.";$("auto").classList.remove("auto");$("auto").hidden=false;$("ptips").hidden=false}}};
 const onImg=()=>{pr=measure(pv);prun();auto()};
 pv.addEventListener("load",onImg);if(pv.complete&&pv.naturalWidth)onImg();
 const setFile=f=>{if(!f||!f.type.startsWith("image/"))return;const r=new FileReader();r.onload=()=>{pv.src=r.result;$("pvnote").textContent="올린 사진: "+f.name;};r.readAsDataURL(f)};
