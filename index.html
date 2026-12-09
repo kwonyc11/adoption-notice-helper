@@ -85,6 +85,8 @@ textarea{width:100%;min-height:150px;resize:vertical;font-family:inherit;font-si
 .st-head p{margin:4px 0 0}
 .pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:16px}
 .pairs figure{margin:0;display:grid;gap:8px}
+.pairs[hidden]{display:none}
+#genout{align-items:start}
 .pairs .frame{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--beige)}
 .pairs img{width:100%;height:100%;object-fit:cover;display:block}
 .drop{display:grid;place-items:center;text-align:center;border:1px dashed var(--taupe);border-radius:8px;padding:18px;cursor:pointer;min-height:96px;background:var(--card)}
@@ -160,9 +162,9 @@ footer .logo svg{fill:var(--bg)}
 <div class="studio" id="studio">
 <div class="st-head"><div><h3>배경을 바꾸면 이렇게 달라져요</h3><p class="small">철창 앞에서 찍은 사진에서 아이는 남기고 배경을 새로 그려 본 예시예요. 위가 원래 사진, 아래가 바꾼 사진이에요.</p></div></div>
 <div class="pairs"><figure><div class="frame"><img src="img/bad_1.jpg" alt="철창 앞에서 찍은 원래 사진" loading="lazy"></div><div class="frame"><img src="img/gen_1.jpg" alt="배경을 바꾼 사진" loading="lazy"></div></figure><figure><div class="frame"><img src="img/bad_2.jpg" alt="철창 앞에서 찍은 원래 사진" loading="lazy"></div><div class="frame"><img src="img/gen_2.jpg" alt="배경을 바꾼 사진" loading="lazy"></div></figure><figure><div class="frame"><img src="img/bad_3.jpg" alt="철창 앞에서 찍은 원래 사진" loading="lazy"></div><div class="frame"><img src="img/gen_3.jpg" alt="배경을 바꾼 사진" loading="lazy"></div></figure></div>
-<div class="st-head" style="margin-top:28px"><div><h3>내 사진도 바꿔 볼까요?</h3><p class="small">위에 올린 사진의 배경을 밝은 거실로 새로 그려 드려요. 30초쯤 걸려요.</p></div><button class="btn" id="genbtn" type="button">이 사진 배경 바꾸기</button></div>
+<div class="st-head" style="margin-top:28px"><div><h3>내 사진도 바꿔 볼까요?</h3><p class="small">위에 올린 사진의 배경을 집 안 모습으로 새로 그려 드려요. 누를 때마다 다른 배경이 나와요. 30초쯤 걸려요.</p></div><button class="btn" id="genbtn" type="button">이 사진 배경 바꾸기</button></div>
 <p class="small" id="gst" aria-live="polite" style="margin-top:10px"></p>
-<div class="pairs" id="genout" hidden><figure><div class="frame"><img id="gsrc" alt="원래 사진"></div><div class="frame"><img id="gimg" alt="배경을 바꾼 사진"></div></figure></div>
+<div class="pairs" id="genout" hidden><figure><div class="frame"><img id="gsrc" alt="원래 사진"></div><figcaption class="small">원래 사진</figcaption></figure><figure><div class="frame"><img id="gimg" alt="배경을 바꾼 사진"></div><figcaption class="small">바꾼 사진</figcaption></figure><div><b>바뀐 점</b><ul class="tips" id="gdiff" style="margin-top:10px"></ul></div></div>
 </div>
 </div>
 </section>
@@ -296,6 +298,7 @@ ta.value=saved!==null&&saved.trim()?saved:EX;run();
 
 const P=window.BRIGHT.pct;let pr=null;
 const measure=img=>{try{const c=document.createElement("canvas");const k=224/Math.min(img.naturalWidth,img.naturalHeight);c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<d.length;i+=4)s+=.299*d[i]+.587*d[i+1]+.114*d[i+2];const L=s/(d.length/4);let q=0;while(q<100&&P[q+1]<=L)q++;return q}catch(e){return null}};
+window.measure=measure;
 const prun=()=>{
 const bg=document.querySelector('input[name=bg]:checked').value,pose=document.querySelector('input[name=pose]:checked').value,hum=document.querySelector('input[name=hum]:checked').value;
 if(pr===null){$("btxt").textContent="밝기를 재지 못했어요. 다른 사진으로 다시 올려 주세요.";$("gi").style.left="50%"}else{$("gi").style.left=pr+"%";$("btxt").innerHTML=`다른 공고 사진보다 <b>${pr<35?"어두운 편":pr<65?"보통":"밝은 편"}</b>이에요.`}
