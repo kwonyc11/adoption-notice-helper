@@ -1,16 +1,8 @@
 // 올린 사진의 배경을 새로 그림: Hugging Face 공개 FLUX.1 Kontext 데모를 브라우저에서 바로 부름(가입·서버 없음)
 const $ = id => document.getElementById(id);
 const API = "https://black-forest-labs-flux-1-kontext-dev.hf.space/gradio_api";
-// 누를 때마다 다른 집 배경 하나를 골라 그림
-const SCENES = [
-  "a plain living room floor with a beige rug",
-  "a soft cream blanket on a bed",
-  "a light wooden floor next to a white wall",
-  "a sofa cushion in an ordinary home",
-  "a room floor with daylight from a window",
-  "a kitchen floor with simple tiles",
-];
-const prompt = s => `Change only the background to ${s}. Remove any cage or bars. Keep the dog exactly the same, with the same pose, size and position. Keep the original framing and camera angle. It should look like an ordinary casual smartphone photo taken at home, not a staged or professional photo.`;
+// 늘 같은 배경: 철창 없는 밝고 깨끗한 보호소 공간
+const PROMPT = "Change only the background to a bright, clean animal shelter play room: a plain light gray wall, a clean light floor with a simple shelter mat, bright even daylight. Remove any cage, bars or kennel. Keep the dog exactly the same, with the same pose, size and position. Keep the original framing and camera angle. Make the photo brighter. It should look like a real, ordinary photo taken by shelter staff, not a staged or professional photo.";
 const toBlob = img => new Promise(res => {   // 보내기 전에 긴 변 768px로 줄임
   const k = Math.min(1, 768 / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement("canvas");
@@ -21,9 +13,8 @@ const toBlob = img => new Promise(res => {   // 보내기 전에 긴 변 768px�
 const generate = async img => {
   const fd = new FormData(); fd.append("files", await toBlob(img), "dog.jpg");
   const [path] = await (await fetch(API + "/upload", { method: "POST", body: fd })).json();
-  const scene = SCENES[Math.floor(Math.random() * SCENES.length)];
   const { event_id } = await (await fetch(API + "/call/infer", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ data: [{ path, meta: { _type: "gradio.FileData" } }, prompt(scene), 0, true, 2.5, 20] }) })).json();
+    body: JSON.stringify({ data: [{ path, meta: { _type: "gradio.FileData" } }, PROMPT, 42, false, 2.5, 20] }) })).json();
   const text = await (await fetch(`${API}/call/infer/${event_id}`)).text();   // 끝날 때까지 기다린 뒤 한 번에 읽음
   const m = text.match(/event: complete\ndata: (.*)/);
   if (!m) throw new Error(text.slice(-300));
@@ -53,11 +44,10 @@ $("genbtn").addEventListener("click", async () => {
       ? `<li><b>${k}</b>${a[k]}, 그대로예요</li>`
       : `<li class="ok"><b>${k}</b>${a[k]} → ${b[k]}</li>`).join("");
     $("gst").textContent = "";
-    btn.textContent = "다른 배경으로 다시 그리기";
   } catch (e) {
     console.error(e);
     $("gst").textContent = /event: error/.test(String(e?.message)) ? "이 인터넷에서 오늘 무료로 쓸 수 있는 양을 다 썼어요. 내일 다시 하거나 다른 인터넷(휴대폰 데이터 등)으로 해 주세요." : "지금은 배경을 바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.";
   } finally { btn.disabled = false; }
 });
-// 새 사진을 올리면 버튼 문구를 처음으로 돌림
-$("pv").addEventListener("load", () => { $("genbtn").textContent = "이 사진 배경 바꾸기"; $("genout").hidden = true; $("gdiff").innerHTML = ""; });
+// 새 사진을 올리면 이전 결과를 지움
+$("pv").addEventListener("load", () => { $("genout").hidden = true; $("gdiff").innerHTML = ""; });
